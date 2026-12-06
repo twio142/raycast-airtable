@@ -1,0 +1,72 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "airtable",
+  "title": "Airtable Links",
+  "description": "Browse and manage links and lists in a personal Airtable base",
+  "author": "twio142",
+  "license": "MIT",
+  "icon": "icon.png",
+  "commands": [
+    {
+      "name": "links",
+      "title": "Links",
+      "description": "Browse and search your saved links",
+      "mode": "view"
+    },
+    {
+      "name": "lists",
+      "title": "Lists",
+      "description": "Browse your lists and their links",
+      "mode": "view"
+    },
+    {
+      "name": "add-link",
+      "title": "Add Link",
+      "description": "Save a URL or Markdown link to Airtable",
+      "mode": "view",
+      "arguments": [
+        {
+          "name": "url",
+          "placeholder": "URL or [title](url)",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "save-tab",
+      "title": "Save Current Tab",
+      "description": "Save the frontmost browser tab to Airtable",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "token",
+      "title": "Personal Access Token",
+      "type": "password",
+      "required": true,
+      "description": "Create at airtable.com/create/tokens, limited to this base, with the scopes data.records:read, data.records:write, schema.bases:read and schema.bases:write."
+    },
+    {
+      "name": "baseId",
+      "title": "Base ID",
+      "type": "textfield",
+      "required": true,
+      "description": "The base ID (starts with app), from the base's URL."
+    }
+  ],
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop"
+  },
+  "dependencies": {
+    "@raycast/api": "^2.15.1",
+    "pinyin-pro": "3.29.5"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "typescript": "^5"
+  }
+}

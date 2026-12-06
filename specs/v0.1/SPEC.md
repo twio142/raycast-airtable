@@ -302,7 +302,7 @@ specs/v0.1/
 
 ## Build and install
 
-As in shared research §4: `"build": "ray build -e dist -o dist"` (output in `dist/`, not `~/.config/raycast/extensions`), `"dev": "ray develop"`, `author` set in the manifest, `@raycast/api` 2.x; reinstall the build folder in Tinycast after every build.
+As in shared research §4: `"build": "ray build -e dist"` (output in `~/.config/raycast/extensions/airtable`), `"dev": "ray develop"`, `author` set in the manifest, `@raycast/api` 2.x. Install in Tinycast with Settings → Extensions → Install from Raycast, and reinstall after every build.
 
 ## Before building the commands
 
