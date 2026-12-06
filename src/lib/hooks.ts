@@ -93,7 +93,7 @@ export function sync(mode: SyncMode): Promise<void> {
 }
 
 /** Load the files, then sync if they are missing or stale. */
-async function loadAndSyncIfStale(): Promise<void> {
+export async function loadAndSyncIfStale(): Promise<void> {
   await ensureLoaded();
   if (!autoFailed && isStale(snapshot))
     await sync('auto');
