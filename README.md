@@ -4,7 +4,7 @@ A Raycast / Tinycast extension for a personal Airtable base used as a bookmark m
 
 ## Commands
 
-- **Links**: browse and search all links, filtered by Unread / Done / All, with a detail panel. Open, edit, mark done, copy, delete.
+- **Links**: browse and search all links, filtered by Unread / Done / All, with a detail panel. Open, edit, mark done, copy, delete. In the search bar, `#name` keeps links with a tag starting with `name` (several `#` words must all match), and `/name` keeps links whose category starts with `name`.
 - **Lists**: browse lists with done/total counts and a detail panel; open a list's links, edit, create or delete lists.
 - **Add Link**: takes a URL or a Markdown link `[title](url)` as its argument (or from the clipboard when left blank) and opens the link editor. Bare URLs get the page title fetched. If the URL is already saved, its editor opens instead.
 - **Save Current Tab**: the same form, pre-filled with the frontmost browser's active tab (Safari or a Chromium browser such as Chrome, Arc, Brave, Edge). macOS asks once per browser to let Tinycast control it.

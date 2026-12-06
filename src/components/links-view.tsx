@@ -1,11 +1,10 @@
-import type { Link } from '../lib/airtable';
 import { Action, ActionPanel, Alert, Color, confirmAlert, Icon, Keyboard, List } from '@raycast/api';
 import { useMemo, useState } from 'react';
 import { colorFor } from '../lib/format';
 import { sync, useAirtable, useShowingDetail } from '../lib/hooks';
-import { hasCjk, pinyinKeywords } from '../lib/keywords';
 import { deleteLink, setLinkDone } from '../lib/mutations';
-import { parseHttpUrl, toMarkdownLink } from '../lib/parse';
+import { toMarkdownLink } from '../lib/parse';
+import { isEmptyQuery, matchLink, parseQuery, searchEntry } from '../lib/search';
 import { LinkDetail } from './link-detail';
 import { LinkForm } from './link-form';
 
@@ -50,29 +49,14 @@ export function SyncActions() {
   );
 }
 
-function keywordsFor(link: Link, listNames: string[]): string[] {
-  const host = parseHttpUrl(link.url)?.host;
-  const plain = [
-    ...link.tags,
-    link.category,
-    ...listNames,
-    host,
-  ].filter((k): k is string => !!k);
-  const cjk = [link.name, ...plain].filter(t => hasCjk(t));
-  return [
-    ...new Set([
-      ...plain,
-      ...(cjk.length
-        ? pinyinKeywords(...cjk)
-        : []),
-    ]),
-  ];
-}
-
-/** All links, or one list's links (`listId`), filtered by done state. */
+/**
+ * All links, or one list's links (`listId`), filtered by done state and by the search text
+ * (`#tag`, `/category`, free text; see `lib/search.ts`). Built-in filtering is off.
+ */
 export function LinksView({ listId }: { listId?: string }) {
   const data = useAirtable();
   const [status, setStatus] = useState<Status>('unread');
+  const [searchText, setSearchText] = useState('');
   const [showingDetail, toggleDetail] = useShowingDetail('links');
 
   const listNames = useMemo(() => new Map(data.lists.map(l => [l.id, l.name || 'Untitled list'])), [data.lists]);
@@ -98,10 +82,19 @@ export function LinksView({ listId }: { listId?: string }) {
       return {
         link,
         names,
-        keywords: keywordsFor(link, names),
+        entry: searchEntry(link, names),
       };
     });
   }, [data.links, listId, status, listNames]);
+
+  const query = useMemo(() => parseQuery(searchText), [searchText]);
+  const searching = !isEmptyQuery(query);
+  const shown = useMemo(
+    () => (searching
+      ? rows.filter(r => matchLink(r.entry, query))
+      : rows),
+    [rows, query, searching],
+  );
 
   const addLink = (
     <Action.Push
@@ -115,11 +108,13 @@ export function LinksView({ listId }: { listId?: string }) {
   return (
     <List
       isLoading={data.isLoading}
-      isShowingDetail={showingDetail && rows.length > 0}
+      isShowingDetail={showingDetail && shown.length > 0}
       navigationTitle={listName ?? 'Links'}
+      filtering={false}
+      onSearchTextChange={setSearchText}
       searchBarPlaceholder={listName
-        ? `Search links in ${listName}`
-        : 'Search links'}
+        ? `Search links in ${listName}, #tag, /category`
+        : 'Search links, #tag, /category'}
       searchBarAccessory={(
         <List.Dropdown id="link-status" tooltip="Status" storeValue onChange={v => setStatus(v as Status)}>
           <List.Dropdown.Item value="unread" title="Unread" icon={Icon.Circle} />
@@ -129,7 +124,11 @@ export function LinksView({ listId }: { listId?: string }) {
       )}
     >
       <List.EmptyView
-        title={data.loaded ? 'No links' : 'Loading…'}
+        title={!data.loaded
+          ? 'Loading…'
+          : searching
+            ? 'No matching links'
+            : 'No links'}
         icon={Icon.Link}
         actions={(
           <ActionPanel>
@@ -138,7 +137,7 @@ export function LinksView({ listId }: { listId?: string }) {
           </ActionPanel>
         )}
       />
-      {rows.map(({ link, names, keywords }) => (
+      {shown.map(({ link, names }) => (
         <List.Item
           key={link.id}
           id={link.id}
@@ -146,7 +145,6 @@ export function LinksView({ listId }: { listId?: string }) {
           icon={link.done
             ? { source: Icon.CheckCircle, tintColor: Color.Green }
             : Icon.Link}
-          keywords={keywords}
           accessories={[
             ...(link.category
               ? [
